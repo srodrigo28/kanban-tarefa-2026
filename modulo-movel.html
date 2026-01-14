@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Módulo Móvel - Gestão de Tarefas (Protótipo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .gradient-animate { background-size: 200% 200%; animation: gradient 15s ease infinite; }
+  </style>
+</head>
+<body class="bg-slate-900 text-gray-100 min-h-screen">
+  <header class="gradient-animate bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 py-6 shadow-xl">
+    <div class="max-w-xl mx-auto px-4">
+      <h1 class="text-2xl font-bold text-white">Módulo Móvel • Gestão de Tarefas</h1>
+      <p class="text-violet-100 text-sm">Protótipo mobile: cadastros de tarefas, gestores e áreas (localStorage)</p>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto p-4 space-y-6">
+    <!-- Nav -->
+    <nav class="flex gap-2 justify-between">
+      <button id="btn-task" class="flex-1 bg-violet-600 hover:bg-violet-700 px-4 py-2 rounded-lg text-white font-semibold">Cadastro de Tarefa</button>
+      <button id="btn-manager" class="flex-1 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-white font-semibold">Cadastro de Gestor</button>
+      <button id="btn-group" class="flex-1 bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-white font-semibold">Cadastro de Área</button>
+    </nav>
+
+    <!-- Task Form -->
+    <section id="form-task" class="bg-slate-800 rounded-xl p-4 border border-violet-500/20">
+      <h2 class="text-lg font-semibold text-violet-300 mb-3">➕ Nova Tarefa</h2>
+      <form id="task-form" class="space-y-3">
+        <input name="title" required placeholder="Título" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10" />
+        <textarea name="details" placeholder="Detalhes" rows="3" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10"></textarea>
+        <div class="grid grid-cols-3 gap-2">
+          <input name="points" type="number" min="0" placeholder="Pontos" class="px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10" />
+          <input name="due" type="date" class="px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10" />
+          <select name="priority" class="px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10">
+            <option value="1">1 • Urgente</option>
+            <option value="2" selected>2 • Moderada</option>
+            <option value="3">3 • Baixa</option>
+          </select>
+        </div>
+        <select name="group" id="task-group" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-violet-500/10"></select>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-lg font-semibold text-slate-900">Salvar</button>
+          <button type="button" id="clear-tasks" class="bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-lg font-semibold">Limpar</button>
+        </div>
+      </form>
+      <div class="mt-4">
+        <h3 class="text-sm text-violet-300 font-semibold">Tarefas cadastradas</h3>
+        <ul id="task-list" class="mt-2 space-y-2 text-sm"></ul>
+      </div>
+    </section>
+
+    <!-- Manager Form -->
+    <section id="form-manager" class="hidden bg-slate-800 rounded-xl p-4 border border-purple-500/20">
+      <h2 class="text-lg font-semibold text-purple-300 mb-3">👩‍💼 Cadastrar Gestor</h2>
+      <form id="manager-form" class="space-y-3">
+        <input name="name" required placeholder="Nome do Gestor" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-purple-500/10" />
+        <input name="email" type="email" placeholder="email@empresa.com" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-purple-500/10" />
+        <select name="groups" id="manager-groups" multiple class="w-full px-3 py-2 rounded bg-slate-900/60 border border-purple-500/10 h-24"></select>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded-lg font-semibold text-slate-900">Salvar Gestor</button>
+          <button type="button" id="clear-managers" class="bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-lg font-semibold">Limpar</button>
+        </div>
+      </form>
+      <div class="mt-4">
+        <h3 class="text-sm text-purple-300 font-semibold">Gestores cadastrados</h3>
+        <ul id="manager-list" class="mt-2 space-y-2 text-sm"></ul>
+      </div>
+    </section>
+
+    <!-- Group Form -->
+    <section id="form-group" class="hidden bg-slate-800 rounded-xl p-4 border border-indigo-500/20">
+      <h2 class="text-lg font-semibold text-indigo-300 mb-3">🏷️ Cadastrar Área / Grupo</h2>
+      <form id="group-form" class="space-y-3">
+        <input name="name" required placeholder="Nome da Área" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-indigo-500/10" />
+        <textarea name="desc" placeholder="Descrição curta" rows="2" class="w-full px-3 py-2 rounded bg-slate-900/60 border border-indigo-500/10"></textarea>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-sky-500 hover:bg-sky-600 px-4 py-2 rounded-lg font-semibold text-slate-900">Salvar Área</button>
+          <button type="button" id="clear-groups" class="bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-lg font-semibold">Limpar</button>
+        </div>
+      </form>
+      <div class="mt-4">
+        <h3 class="text-sm text-indigo-300 font-semibold">Áreas cadastradas</h3>
+        <ul id="group-list" class="mt-2 space-y-2 text-sm"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center pb-8">
+    <p class="text-gray-400 text-xs">Protótipo • Módulo Móvel — uso local (localStorage)</p>
+  </footer>
+
+  <script>
+    // Simple SPA nav
+    const btnTask = document.getElementById('btn-task')
+    const btnManager = document.getElementById('btn-manager')
+    const btnGroup = document.getElementById('btn-group')
+    const formTask = document.getElementById('form-task')
+    const formManager = document.getElementById('form-manager')
+    const formGroup = document.getElementById('form-group')
+
+    const show = (section) => { formTask.classList.add('hidden'); formManager.classList.add('hidden'); formGroup.classList.add('hidden'); section.classList.remove('hidden') }
+    btnTask.addEventListener('click', () => show(formTask))
+    btnManager.addEventListener('click', () => show(formManager))
+    btnGroup.addEventListener('click', () => show(formGroup))
+
+    // Storage helpers
+    const $ = (s) => document.querySelector(s)
+    const load = (key) => JSON.parse(localStorage.getItem(key) || '[]')
+    const save = (key, data) => localStorage.setItem(key, JSON.stringify(data))
+
+    // Groups
+    const groupListEl = document.getElementById('group-list')
+    const groupSelect = document.getElementById('task-group')
+    const managerGroupsSelect = document.getElementById('manager-groups')
+
+    function renderGroups() {
+      const groups = load('groups')
+      groupListEl.innerHTML = groups.map(g=>`<li class="flex justify-between bg-slate-900/40 px-3 py-2 rounded"><div><strong class="text-indigo-200">${g.name}</strong><div class="text-xs text-gray-300">${g.desc||''}</div></div><button data-id="${g.id}" class="delete-group text-rose-400">Remover</button></li>`).join('')
+      const opts = groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')
+      groupSelect.innerHTML = '<option value="">-- Selecionar --</option>'+opts
+      managerGroupsSelect.innerHTML = opts
+    }
+
+    document.getElementById('group-form').addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const f = e.target
+      const groups = load('groups')
+      const g = { id: 'g_'+Date.now(), name: f.name.value.trim(), desc: f.desc.value.trim() }
+      groups.unshift(g)
+      save('groups', groups)
+      f.reset()
+      renderGroups()
+    })
+
+    document.getElementById('group-list').addEventListener('click', (e)=>{
+      if(e.target.classList.contains('delete-group')){
+        const id = e.target.dataset.id
+        const groups = load('groups').filter(g=>g.id!==id)
+        save('groups', groups)
+        renderGroups()
+      }
+    })
+
+    // Managers
+    const managerListEl = document.getElementById('manager-list')
+    function renderManagers(){
+      const managers = load('managers')
+      managerListEl.innerHTML = managers.map(m=>`<li class="flex justify-between bg-slate-900/40 px-3 py-2 rounded"><div><strong class="text-purple-200">${m.name}</strong><div class="text-xs text-gray-300">${m.email} • ${m.groups?.length||0} áreas</div></div><button data-id="${m.id}" class="delete-manager text-rose-400">Remover</button></li>`).join('')
+      // keep multi-select options in sync
+    }
+
+    document.getElementById('manager-form').addEventListener('submit', (e)=>{
+      e.preventDefault(); const f=e.target; const managers = load('managers')
+      const selected = Array.from(f.groups.selectedOptions).map(o=>o.value)
+      const m = { id: 'm_'+Date.now(), name: f.name.value.trim(), email: f.email.value.trim(), groups: selected }
+      managers.unshift(m); save('managers', managers); f.reset(); renderManagers()
+    })
+
+    managerListEl.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('delete-manager')){
+        const id = e.target.dataset.id
+        const managers = load('managers').filter(m=>m.id!==id)
+        save('managers', managers)
+        renderManagers()
+      }
+    })
+
+    // Tasks
+    const taskListEl = document.getElementById('task-list')
+    function renderTasks(){
+      const tasks = load('tasks')
+      taskListEl.innerHTML = tasks.map(t=>`<li class="bg-slate-900/40 px-3 py-2 rounded"><div class="flex justify-between"><div><strong class="text-violet-200">${t.title}</strong><div class="text-xs text-gray-300">${t.details||''}</div></div><div class="text-xs text-gray-400">${t.points||0} pts • ${t.priority==1?'<span class="text-rose-400">Urgente</span>':'<span class="text-yellow-300">'+(t.priority==2?'Moderada':'Baixa')+'</span>'}</div></div></li>`).join('')
+    }
+
+    document.getElementById('task-form').addEventListener('submit', (e)=>{
+      e.preventDefault(); const f=e.target; const tasks = load('tasks')
+      const t = { id: 't_'+Date.now(), title: f.title.value.trim(), details: f.details.value.trim(), points: Number(f.points.value||0), due: f.due.value, priority: Number(f.priority.value), group: f.group.value }
+      tasks.unshift(t); save('tasks', tasks); f.reset(); renderTasks()
+    })
+
+    document.getElementById('clear-tasks').addEventListener('click', ()=>{ if(confirm('Limpar todas as tarefas?')){ localStorage.removeItem('tasks'); renderTasks() } })
+    document.getElementById('clear-groups').addEventListener('click', ()=>{ if(confirm('Limpar todas as áreas?')){ localStorage.removeItem('groups'); renderGroups(); renderManagers() } })
+    document.getElementById('clear-managers').addEventListener('click', ()=>{ if(confirm('Limpar todos os gestores?')){ localStorage.removeItem('managers'); renderManagers() } })
+
+    // inicialização
+    renderGroups(); renderManagers(); renderTasks()
+  </script>
+</body>
+</html>
